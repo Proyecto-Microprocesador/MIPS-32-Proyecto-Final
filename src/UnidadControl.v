@@ -14,6 +14,7 @@
 //   MemRead    | 1: lee Memoria de Datos      MemWrite | 1: escribe (sw)
 //   Branch     | beq    BranchNE | bne    BranchGTZ | bgtz
 //   Jump       | j
+//   ZeroExt    | 1: el inmediato se extiende con CEROS (andi, ori); 0: con signo
 //   ALUOp      | 3 bits para el ALU Control (ver docs/alu_control.md)
 //
 // Nota sobre nop: la palabra 0x00000000 se decodifica como tipo R y escribiria
@@ -32,6 +33,7 @@ module UnidadControl(
 	output reg       BranchNE,
 	output reg       BranchGTZ,
 	output reg       Jump,
+	output reg       ZeroExt,
 	output reg [2:0] ALUOp
 );
 
@@ -39,7 +41,7 @@ always @*
 begin
 	// valores por defecto: instruccion que no hace nada
 	RegDst = 0; ALUSrc = 0; MemtoReg = 0; RegWrite = 0; MemRead = 0;
-	MemWrite = 0; Branch = 0; BranchNE = 0; BranchGTZ = 0; Jump = 0;
+	MemWrite = 0; Branch = 0; BranchNE = 0; BranchGTZ = 0; Jump = 0; ZeroExt = 0;
 	ALUOp = 3'b000;
 
 	case (op)
@@ -56,10 +58,10 @@ begin
 			ALUSrc = 1; RegWrite = 1; ALUOp = 3'b000;
 		end
 		6'b001100: begin                    // andi
-			ALUSrc = 1; RegWrite = 1; ALUOp = 3'b011;
+			ALUSrc = 1; RegWrite = 1; ZeroExt = 1; ALUOp = 3'b011;
 		end
 		6'b001101: begin                    // ori
-			ALUSrc = 1; RegWrite = 1; ALUOp = 3'b100;
+			ALUSrc = 1; RegWrite = 1; ZeroExt = 1; ALUOp = 3'b100;
 		end
 		6'b001010: begin                    // slti
 			ALUSrc = 1; RegWrite = 1; ALUOp = 3'b101;
