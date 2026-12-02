@@ -5,7 +5,7 @@ module Control_ALUControl_tb;
 
 reg  [31:0] Dir;
 wire [31:0] Instruccion;
-wire RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, BranchNE, BranchGTZ, Jump;
+wire RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, BranchNE, BranchGTZ, Jump, ZeroExt;
 wire [2:0] ALUOp;
 wire [3:0] ALUctl;
 
@@ -13,7 +13,7 @@ MemoriaInstrucciones #(.FILE("instrucciones.txt")) mi(.Dir(Dir), .Instruccion(In
 
 UnidadControl uc(.op(Instruccion[31:26]), .RegDst(RegDst), .ALUSrc(ALUSrc), .MemtoReg(MemtoReg),
                  .RegWrite(RegWrite), .MemRead(MemRead), .MemWrite(MemWrite), .Branch(Branch),
-                 .BranchNE(BranchNE), .BranchGTZ(BranchGTZ), .Jump(Jump), .ALUOp(ALUOp));
+                 .BranchNE(BranchNE), .BranchGTZ(BranchGTZ), .Jump(Jump), .ZeroExt(ZeroExt), .ALUOp(ALUOp));
 
 ALUControl ac(.ALUOp(ALUOp), .funct(Instruccion[5:0]), .ALUctl(ALUctl));
 
