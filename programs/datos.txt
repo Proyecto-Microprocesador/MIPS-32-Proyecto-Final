@@ -12,3 +12,11 @@
 00000000000000000000001001100001 // dir 28 = 609
 00000000000000000000000011001001 // dir 29 = 201
 00000000000000000000000011001000 // dir 30 = 200
+// Contenido inicial de la Memoria de Datos (diapositiva 26).
+// La memoria se direcciona por BYTE y solo se usan direcciones alineadas a 4:
+// direccion 20 -> palabra 5, direccion 24 -> palabra 6, direccion 28 -> palabra 7.
+// @5 = palabra 5 (hexadecimal). Una palabra de 32 bits por linea.
+@5
+00000000000000000000000111110100 // direccion 20 = 500
+00000000000000000000001100001100 // direccion 24 = 780
+00000000000000000000001001100001 // direccion 28 = 609
