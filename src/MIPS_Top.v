@@ -5,7 +5,7 @@
 //
 //  Busqueda : PC -> Memoria de Instrucciones ;  PC + 4
 //  Decodif. : Unidad de Control (op), Banco de Registros (rs, rt)
-//  Ejecucion: Extensor de signo, Mux3 (ALUSrc), ALU Control + MIPSALU
+//  Ejecucion: Extensores (signo y ceros), MuxExt (ZeroExt), Mux3 (ALUSrc), ALU Control + MIPSALU
 //  Memoria  : Memoria de Datos (lw / sw)
 //  Escritura: Mux1 (MemtoReg) -> Banco de Registros
 //  Salto    : Shift Left 2 + Sumador (branch), Mux4 (PCSrc), Mux5 (Jump)
@@ -14,7 +14,8 @@
 //////////////////////////////////////////////////////////////////////////////
 module MIPS_Top #(
 	parameter ROM_FILE = "instrucciones.txt",
-	parameter RAM_FILE = "datos.txt"
+	parameter RAM_FILE = "datos.txt",
+	parameter REG_FILE = "registros.txt"
 )(
 	input CLK,
 	input rst
@@ -26,7 +27,7 @@ wire [31:0] Instruccion;
 
 // senales de control
 wire        RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite;
-wire        Branch, BranchNE, BranchGTZ, Jump;
+wire        Branch, BranchNE, BranchGTZ, Jump, ZeroExt;
 wire [2:0]  ALUOp;
 wire [3:0]  ALUctl;
 
@@ -35,7 +36,7 @@ wire [4:0]  AW;
 wire [31:0] DR1, DR2, DW;
 
 // ALU y memoria de datos
-wire [31:0] Inmediato, ALU_B, ALUOut, DatoMemoria;
+wire [31:0] ImmSigno, ImmCero, Inmediato, ALU_B, ALUOut, DatoMemoria;
 wire        Zero;
 
 // saltos
@@ -57,20 +58,22 @@ UnidadControl UC (
 	.RegDst(RegDst), .ALUSrc(ALUSrc), .MemtoReg(MemtoReg), .RegWrite(RegWrite),
 	.MemRead(MemRead), .MemWrite(MemWrite),
 	.Branch(Branch), .BranchNE(BranchNE), .BranchGTZ(BranchGTZ), .Jump(Jump),
-	.ALUOp(ALUOp)
+	.ZeroExt(ZeroExt), .ALUOp(ALUOp)
 );
 
 // ---------------- banco de registros ----------------
 Mux2a1 #(.N(5)) Mux2 (.D0(Instruccion[20:16]), .D1(Instruccion[15:11]), .Sel(RegDst), .Y(AW));
 
-BancoRegistros BR (
+BancoRegistros #(.FILE(REG_FILE)) BR (
 	.CLK(CLK), .RegWrite(RegWrite),
 	.AR1(Instruccion[25:21]), .AR2(Instruccion[20:16]), .AW(AW), .DW(DW),
 	.DR1(DR1), .DR2(DR2)
 );
 
 // ---------------- ejecucion ----------------
-ExtensorSigno ExtSigno (.in(Instruccion[15:0]), .out(Inmediato));
+ExtensorSigno ExtSigno (.in(Instruccion[15:0]), .out(ImmSigno));   // addi, slti, lw, sw, beq...
+ExtensorCero  ExtCero  (.in(Instruccion[15:0]), .out(ImmCero));    // andi, ori
+Mux2a1 #(.N(32)) MuxExt (.D0(ImmSigno), .D1(ImmCero), .Sel(ZeroExt), .Y(Inmediato));
 
 Mux2a1 #(.N(32)) Mux3 (.D0(DR2), .D1(Inmediato), .Sel(ALUSrc), .Y(ALU_B));
 
