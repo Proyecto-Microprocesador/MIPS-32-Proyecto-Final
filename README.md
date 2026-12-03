@@ -1,7 +1,7 @@
 # Microprocesador MIPS de 32 bits (monociclo)
 
 Proyecto final de **Arquitectura de Computadoras – Informática** (2026B)
-Universidad de Guadalajara – CUCEI – División de Electrónica y Computación
+Universidad de Guadalajara – CUCEI 
 Profesor: Jorge Ernesto Lopez Arce Delgado
 
 ## Equipo
