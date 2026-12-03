@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIPS-32 · Documentación del microprocesador</title>
+<meta name="description" content="Documentación del microprocesador MIPS de 32 bits monociclo en Verilog. Proyecto final de Arquitectura de Computadoras, UdeG CUCEI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0f;--red:#e62429;--blue:#1b3f94;--panel:#f4f6fb;--line:#d5dae6;--muted:#4a5266}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:#fff;color:var(--ink);font:400 16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--blue);font-weight:600}
+h1,h2,.logo{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.05em}
+nav{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 32px;background:var(--ink);border-bottom:4px solid var(--red)}
+.logo{color:#fff;font-size:28px;text-decoration:none;text-shadow:3px 3px 0 var(--red)}
+nav ul{display:flex;gap:18px;list-style:none;padding:0;overflow-x:auto}
+nav li a{color:#c9cfdd;font-size:13px;text-decoration:none;white-space:nowrap;padding:4px 0;border-bottom:3px solid transparent}
+nav li a:hover,nav li a.on{color:#fff;border-color:var(--red)}
+section{max-width:1180px;margin:0 auto;padding:80px 28px}
+.kick{color:var(--blue);font:700 12px Inter;letter-spacing:.22em;text-transform:uppercase}
+h2{font-size:clamp(32px,5vw,50px);margin:4px 0 30px;line-height:1.1}
+h2::after{content:"";display:block;width:90px;height:7px;background:var(--red);margin-top:8px;box-shadow:7px 7px 0 var(--blue)}
+.hero{position:relative;text-align:center;padding:100px 28px 90px;overflow:hidden;max-width:none}
+.hero::before,.hero::after{content:"";position:absolute;width:560px;height:560px;pointer-events:none;opacity:.9;
+background:repeating-radial-gradient(circle at 100% 0,transparent 0 40px,rgba(11,11,15,.16) 40px 41.5px),repeating-conic-gradient(from 90deg at 100% 0,transparent 0 10deg,rgba(11,11,15,.16) 10deg 10.7deg);
+-webkit-mask-image:radial-gradient(circle at 100% 0,#000 30%,transparent 72%);mask-image:radial-gradient(circle at 100% 0,#000 30%,transparent 72%)}
+.hero::before{top:0;right:0}.hero::after{bottom:0;left:0;transform:rotate(180deg)}
+.hero>*{position:relative;z-index:1}
+h1{font-size:clamp(76px,16vw,170px);color:var(--red);line-height:1;margin:12px 0;paint-order:stroke fill;-webkit-text-stroke:7px var(--ink);text-shadow:8px 8px 0 var(--blue)}
+.lead{font-size:clamp(17px,2.2vw,21px);max-width:780px;margin:0 auto 12px}
+.prof{margin-bottom:10px}.prof b{color:var(--red)}
+.team{margin-bottom:26px}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:100px;padding:4px 16px;margin:5px;background:#fff;font-size:14px;box-shadow:3px 3px 0 var(--red)}
+.chip small{color:var(--blue);font-weight:700;margin-right:6px}
+.btn{display:inline-block;padding:13px 28px;border-radius:8px;font-weight:700;text-decoration:none;margin:6px;border:3px solid var(--ink);color:#fff;box-shadow:5px 5px 0 var(--ink);transition:.15s}
+.btn.p{background:var(--red)}.btn.s{background:var(--blue)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;max-width:1000px;margin:48px auto 0}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:16px 10px;box-shadow:6px 6px 0 var(--red)}
+.stat:nth-child(even){box-shadow:6px 6px 0 var(--blue)}
+.stat b{display:block;font:400 52px/1.1 Bangers;color:var(--blue);letter-spacing:.04em}
+.stat:nth-child(even) b{color:var(--red)}
+.stat span{color:var(--muted);font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:18px 20px;box-shadow:5px 5px 0 var(--blue);transition:.15s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--red)}
+.card h3{color:var(--red);font:400 24px/1.2 Bangers;letter-spacing:.04em;margin-bottom:4px}
+.card p,.card li{color:#2b3142;font-size:14px}
+.card a{font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--blue);border-radius:100px;padding:1px 10px;margin-bottom:6px}
+.wrap{overflow-x:auto;border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:5px 5px 0 var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--ink);color:#fff;text-align:left;white-space:nowrap}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line)}
+td{white-space:nowrap}
+tr:hover td{background:#fdecec}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--blue);background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:13px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:100px;padding:7px 20px;font:700 13px Inter;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pill.on,.pill:hover{background:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}nav{padding:12px 16px}}
+.dpw svg{display:block;min-width:980px;width:100%;height:auto}
+.bl{cursor:pointer}.bl rect{fill:#fff;stroke:var(--ink);stroke-width:1.8;transition:.15s}
+.bl:hover rect,.bl.on rect{fill:#dfe8ff;stroke:var(--red);stroke-width:2.6}
+.bl text{fill:var(--ink);font:700 11px Inter;text-anchor:middle;pointer-events:none}
+.w{fill:none;stroke:var(--ink);stroke-width:1.6}
+.cw{fill:none;stroke:var(--red);stroke-width:1.5;stroke-dasharray:5 3}
+.wd{fill:var(--blue);font:700 9.5px Inter}
+.cl{fill:var(--red);font:700 8.5px Inter}
+.pt{fill:var(--muted);font:600 8px Inter}
+.leg{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:12px 0 0}
+.leg i{display:inline-block;width:26px;border-top:3px solid var(--ink);vertical-align:middle;margin-right:6px}
+.leg i.r{border-color:var(--red);border-top-style:dashed}.leg i.b{border-color:var(--blue)}
+.fig{display:grid;place-items:center;min-height:200px;border:2px dashed var(--ink);border-radius:12px;color:var(--muted);text-align:center;padding:14px;margin-top:14px;font-size:14px;position:relative;overflow:hidden}
+.fig img{max-width:100%;display:block;position:relative;z-index:1}
+.steps{counter-reset:s;padding:0;list-style:none}
+.steps li{counter-increment:s;margin:8px 0;padding-left:40px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;text-align:center;font:700 14px/28px Inter;border:2px solid var(--ink)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.tl .n{font:400 40px/1 Bangers;color:var(--red);-webkit-text-stroke:1px var(--ink)}
+.tl ul{padding-left:18px;margin-top:6px}
+.me{color:var(--red);font-weight:700}
+.note{color:var(--muted);font-size:14px;margin:12px 0}
+footer{text-align:center;color:#fff;font-size:13px;padding:34px 20px;background:var(--ink);border-top:4px solid var(--red)}
+h3.sub{font:400 28px Bangers;letter-spacing:.04em;color:var(--blue);margin:36px 0 12px}
+.dim{opacity:.14}.w.hl{stroke:var(--blue);stroke-width:2.8}.cw.hl{stroke-width:2.6}
+.bl.hl rect{stroke:var(--red);stroke-width:2.6;fill:#fff3f3}
+.pend{color:var(--muted);font-style:italic}.ok{color:#0a7a3b;font-weight:700}
+nav ul{gap:14px}nav li a{font-size:12px}
+.wr td{white-space:normal;min-width:170px;vertical-align:top}
+.tl{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+</style>
+</head>
+<body>
+<nav><a class="logo" href="#inicio">MIPS-32</a><ul id="menu"></ul></nav>
+
+<section id="inicio" class="hero">
+  <div class="kick">Seminario de Solución de Problemas de Arquitectura de Computadoras · UdeG CUCEI</div>
+  <h1>MIPS-32</h1>
+  <p class="lead">Microprocesador de 32 bits de un solo ciclo, descrito en Verilog y verificado con testbenches en ModelSim.</p>
+  <p class="prof"><b>Profesor:</b> Jorge Ernesto Lopez Arce Delgado</p>
+  <div class="team" id="team"></div>
+  <a class="btn p" href="#arquitectura">Ver arquitectura</a>
+  <a class="btn s" href="https://github.com/Proyecto-Microprocesador/MIPS-32-Proyecto-Final" target="_blank" rel="noopener">Repositorio en GitHub</a>
+  <div class="stats" id="stats"></div>
+</section>
+<section id="objetivo">
+  <div class="kick">01 / Alcance</div><h2>Objetivo</h2>
+  <p style="max-width:860px;margin-bottom:22px">Implementar y verificar, mediante simulación, un datapath monociclo MIPS de 32 bits que ejecute las 13 instrucciones obligatorias del proyecto, mostrando el recorrido de los datos y las señales de control de cada una.</p>
+  <div class="grid" id="obj"></div>
+</section>
+
+<section id="arquitectura">
+  <div class="kick">02 / Datapath</div><h2>Arquitectura</h2>
+  <p class="note">Datapath de nuestra implementación, con nombres de módulo, anchos de bus (azul) y señales de control (rojo, punteado). Elige una instrucción para iluminar su camino, o haz clic en un bloque para ver su módulo, su instancia en <code>MIPS_Top</code> y su función.</p>
+  <h3 class="sub">Camino de cada instrucción</h3>
+  <div class="pills" id="ipills"></div>
+  <div class="wrap dpw"><svg id="dp" viewBox="-20 -14 1270 700" role="img" aria-label="Datapath monociclo con módulos, anchos de bus y controles"></svg></div>
+  <div class="leg"><span><i></i>Datos</span><span><i class="r"></i>Control</span><span><i class="b"></i>Camino de la instrucción elegida</span></div>
+  <div class="two" style="margin-top:20px"><div class="card" id="rinfo"><h3>Elige una instrucción</h3><p>Aquí verás su formato, opcode, funct, señales de control activas y el camino que sigue por el datapath.</p></div>
+  <div class="card" id="info"><h3>Selecciona un bloque</h3><p>Cada bloque es un módulo Verilog con su propio testbench.</p></div></div>
+  <h3 class="sub">Un ciclo de reloj en 4 pasos</h3><div class="grid" id="ciclo"></div>
+  <h3 class="sub">Módulos del procesador</h3><div class="wrap"><table id="tmod"></table></div>
+</section>
+
+<section id="instrucciones">
+  <div class="kick">03 / 13 obligatorias + 4 extras</div><h2>Set de instrucciones</h2>
+  <p class="note">Las 13 obligatorias están marcadas con "Sí"; nor, nop, bne y bgtz son extras. Para ver la relación opcode / funct → controles → camino usa el selector de la sección Arquitectura.</p>
+  <div class="pills" id="pills"></div>
+  <div class="wrap"><table id="tins"></table></div>
+  <h3 class="sub">Formatos de bits</h3>
+  <div class="wrap"><table id="tfmt"></table></div>
+</section>
+
+<section id="control">
+  <div class="kick">04 / Señales</div><h2>Unidad de control</h2>
+  <div class="wrap"><table id="tctl"></table></div>
+  <div class="grid" style="margin-top:24px">
+    <div class="card"><h3>ALU Control</h3><p>Recibe <code>ALUOp</code> (3 bits) y <code>funct</code>; entrega el código de 4 bits de la ALU: AND 0000, OR 0001, suma 0010, resta 0110, slt 0111, NOR 1100.</p>
+      <p style="margin-top:8px"><code>ALUOp</code>: 000 suma · 001 resta · 010 tipo R (usa funct) · 011 andi · 100 ori · 101 slti</p></div>
+    <div class="card"><h3>Lógica de salto</h3><p><code>PCSrc = (Branch &amp; Zero) | (BranchNE &amp; ~Zero) | (BranchGTZ &amp; ~Zero &amp; ~ALUOut[31])</code></p>
+      <p style="margin-top:8px">En <code>bgtz</code> rt vale 0, así que la ALU calcula rs − 0 y se salta si no es cero ni negativo.</p></div>
+    <div class="card"><h3>Extensión del inmediato</h3><p><code>ZeroExt = 1</code> en <code>andi</code> y <code>ori</code>: el inmediato se extiende con <b>ceros</b>. En el resto se extiende con <b>signo</b>. <code>MuxExt</code> elige entre <code>ExtensorSigno</code> y <code>ExtensorCero</code>.</p></div>
+  </div>
+</section>
+
+<section id="memorias">
+  <div class="kick">05 / Organización</div><h2>Memorias y registros</h2>
+  <div class="grid" id="mem"></div>
+</section>
+
+<section id="pruebas">
+  <div class="kick">06 / 224 casos · 0 errores</div><h2>Simulación y pruebas</h2>
+  <p class="note">Cada instrucción se prueba por separado con <code>MIPS_Top_Casos_tb</code>: se parte del estado inicial documentado, se aplica la instrucción codificada, se corre un ciclo y se compara lo esperado con lo obtenido (controles, resultado, siguiente PC y que ningún otro registro cambie).</p>
+  <h3 class="sub">Tabla de validación</h3>
+  <div class="pills" id="vpills"></div>
+  <div class="wrap"><table id="tval"></table></div>
+  <p class="note">Código máquina en binario, controles esperados y ALUOut de cada caso: <a href="https://github.com/Proyecto-Microprocesador/MIPS-32-Proyecto-Final/blob/main/docs/tabla_validacion.md" target="_blank" rel="noopener">docs/tabla_validacion.md</a>.</p>
+  <h3 class="sub">Recorridos completos por formato</h3>
+  <div class="grid" id="rec" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  <h3 class="sub">Resultados de los testbenches</h3>
+  <div class="wrap"><table id="ttb"></table></div>
+  <h3 class="sub">Programas completos</h3>
+  <div class="grid" id="progs"></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="fig"><img src="img/ondas_programa1.png" alt="Ondas de ModelSim, programa 1" onerror="this.remove()"><span style="position:absolute">Captura de ondas · programa 1<br><code>img/ondas_programa1.png</code></span></div>
+    <div class="fig"><img src="img/ondas_programa2.png" alt="Ondas de ModelSim, programa 2" onerror="this.remove()"><span style="position:absolute">Captura de ondas · programa 2<br><code>img/ondas_programa2.png</code></span></div>
+  </div>
+  <h3 class="sub">Cómo reproducir las simulaciones</h3>
+  <div class="wrap"><table id="tools"></table></div>
+  <ol class="steps" style="margin-top:16px">
+    <li>Crear un proyecto en ModelSim en una carpeta con los archivos <code>.txt</code> de <code>programas/</code>: <code>instrucciones.txt</code>, <code>programa2.txt</code>, <code>datos.txt</code> y <code>registros.txt</code>.</li>
+    <li>Agregar los archivos de <code>src/</code> y el testbench a probar, y compilar con Compile All.</li>
+    <li>Simulate → Start Simulation, elegir el testbench (por ejemplo <code>MIPS_Top_Casos_tb</code>) y ejecutar <code>run -all</code>.</li>
+    <li>Al final de la consola debe aparecer <code>TODO PASS</code>. El testbench por casos también genera <code>validacion_resultados.csv</code>.</li>
+    <li>Para repetir una prueba con otro estado inicial, editar una línea de <code>registros.txt</code>, <code>datos.txt</code> o del programa y volver a simular.</li>
+  </ol>
+</section>
+
+<section id="desarrollo">
+  <div class="kick">07 / Línea de tiempo</div><h2>Desarrollo del proyecto</h2>
+  <div class="tl" id="tl"></div>
+  <p class="note">Cada integrante registró su trabajo mediante commits. Historial completo: <a href="https://github.com/Proyecto-Microprocesador/MIPS-32-Proyecto-Final/commits/main" target="_blank" rel="noopener">commits en GitHub</a>.</p>
+</section>
+
+<section id="decisiones">
+  <div class="kick">08 / Diseño</div><h2>Decisiones, problemas y soluciones</h2>
+  <div class="grid" id="dec"></div>
+  <h3 class="sub">Problemas y soluciones</h3>
+  <div class="wrap"><table id="tprob" class="wr"></table></div>
+</section>
+
+<section id="modulos">
+  <div class="kick">09 / Código fuente · 15 módulos</div><h2>Catálogo de módulos</h2>
+  <div class="grid" id="cat"></div>
+</section>
+
+<section id="conclusiones">
+  <div class="kick">10 / Individuales</div><h2>Conclusiones individuales</h2>
+  <div class="grid" id="conc"></div>
+</section>
+
+<section id="ia">
+  <div class="kick">11 / Transparencia</div><h2>Declaración de uso de IA</h2>
+  <div class="grid" id="iad"></div>
+</section>
+
+<section id="referencias">
+  <div class="kick">12 / Recursos</div><h2>Referencias</h2>
+  <div class="grid" id="refs"></div>
+</section>
+
+<footer>MIPS-32 · Proyecto final · Universidad de Guadalajara – CUCEI</footer>
+<script>
+const $=s=>document.querySelector(s),R="https://github.com/Proyecto-Microprocesador/MIPS-32-Proyecto-Final";
+const tbl=(h,r)=>"<thead><tr>"+h.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>"+r.map(f=>"<tr>"+f.map(x=>`<td>${x}</td>`).join("")+"</tr>").join("")+"</tbody>";
+const cards=(id,a)=>$(id).innerHTML=a.map(([t,d,x])=>`<div class="card">${x||""}<h3>${t}</h3><p>${d}</p></div>`).join("");
+const pillsOf=(id,a,fn,first)=>{$(id).innerHTML=a.map(t=>`<button class="pill">${t}</button>`).join("");document.querySelectorAll(id+" .pill").forEach(p=>p.onclick=()=>{document.querySelectorAll(id+" .pill").forEach(x=>x.classList.toggle("on",x===p));fn(p.textContent)});document.querySelector(id+" .pill").click()};
+// menú
+const secs=[["inicio","Inicio"],["objetivo","Objetivo"],["arquitectura","Arquitectura"],["instrucciones","Instrucciones"],["control","Control"],["memorias","Memorias"],["pruebas","Pruebas"],["desarrollo","Desarrollo"],["decisiones","Problemas"],["modulos","Módulos"],["conclusiones","Conclusiones"],["ia","Uso de IA"],["referencias","Referencias"]];
+$("#menu").innerHTML=secs.map(([i,t])=>`<li><a href="#${i}">${t}</a></li>`).join("");
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)document.querySelectorAll("#menu a").forEach(a=>a.classList.toggle("on",a.hash==="#"+x.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section").forEach(s=>io.observe(s));
+// equipo y cifras
+$("#team").innerHTML=[["Integrante 1","Hector Manuel Rios Avalos"],["Integrante 2","Kevin Ivan Castro Nieves"],["Integrante 3","Diego Ramirez Sanchez"],["Integrante 4","Sibilina Alejandra Julian Ramirez"]].map(x=>`<span class="chip"><small>${x[0]}</small>${x[1]}</span>`).join("");
+$("#stats").innerHTML=[[13,"Instrucciones obligatorias"],[17,"Implementadas"],[6,"Sprints"],[20,"Testbenches"],[224,"Casos de prueba"],[0,"Errores"]].map(([n,t])=>`<div class="stat"><b data-n="${n}">0</b><span>${t}</span></div>`).join("");
+document.querySelectorAll("[data-n]").forEach(b=>{const n=+b.dataset.n;let i=0;const t=setInterval(()=>{i=Math.min(n,i+Math.ceil(n/40));b.textContent=i;if(i>=n)clearInterval(t)},30)});
+// objetivo
+cards("#obj",[["13 obligatorias","Tipo R: add, sub, slt, or, and · Tipo I: addi, slti, andi, ori, sw, lw, beq · Tipo J: j."],["4 extras","nor, nop, bne y bgtz, que ya venían en el set visto en clase."],["Componentes integrados","PC, memoria de instrucciones, banco de 32 registros de 32 bits, ALU, unidad de control, ALU Control, memoria de datos, multiplexores, extensores de inmediato y lógica de selección del siguiente PC."],["Cómo se valida","Un testbench por módulo, un testbench que ejecuta cada instrucción por separado y dos programas completos, con comprobación automática de esperado contra obtenido."]]);
+// datapath
+const B=[["pc", "PC", 50, 300, 70, 80, "ProgramCounter", "PC", "Registro de 32 bits con la dirección de la instrucción actual. Entradas: CLK, rst, PC_in[31:0]. Salida: PC_out[31:0].", 0], ["mi", "Memoria de\nInstrucciones", 170, 270, 130, 140, "MemoriaInstrucciones", "MI", "ROM de 256 palabras de 32 bits. Entrada: PC[31:0]; índice = PC/4 = PC[9:2]. Salida: Instrucción[31:0]. Se precarga con $readmemb.", 0], ["shj", "Shift Left 2\n26 → 28", 200, 28, 110, 44, "ShiftLeftJ", "ShiftJump", "Convierte index[25:0] en 28 bits agregando dos ceros. Con PC+4[31:28] forma la dirección de jump.", 0], ["s4", "Sumador\n(+4)", 360, 28, 90, 44, "Sumador", "SumaPC", "PC + 4: dirección de la siguiente instrucción (32 bits).", 0], ["shb", "Shift Left 2", 540, 76, 110, 28, "ShiftLeft2", "ShiftBranch", "Multiplica por 4 el inmediato extendido (32 bits) para el cálculo del branch.", 0], ["sb", "Sumador\nbranch", 680, 28, 100, 64, "Sumador", "SumaBranch", "PC + 4 + 4 × inmediato: destino de beq, bne y bgtz.", 0], ["ls", "Lógica\nde salto", 900, 126, 110, 56, "LogicaSalto", "LogSalto", "PCSrc = Branch·Zero + BranchNE·~Zero + BranchGTZ·~Zero·~ALUOut[31].", 0], ["m4", "Mux4", 1010, 28, 34, 64, "Mux2a1 (N=32)", "Mux4", "Elige PC+4 (0) o la dirección de branch (1). Selector: PCSrc.", 0], ["m5", "Mux5", 1100, 28, 34, 64, "Mux2a1 (N=32)", "Mux5", "Elige la salida de Mux4 (0) o la dirección de jump (1). Selector: Jump. Su salida es PC_in.", 0], ["uc", "Unidad de Control", 350, 108, 260, 80, "UnidadControl", "UC", "Decodifica op (6 bits) y genera 12 señales: RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, BranchNE, BranchGTZ, Jump, ZeroExt y ALUOp[2:0].", 0], ["m2", "Mux2", 390, 400, 34, 60, "Mux2a1 (N=5)", "Mux2", "RegDst: elige rt = I[20:16] (0) o rd = I[15:11] (1) como registro destino AW (5 bits).", 0], ["br", "Banco de\nRegistros", 480, 280, 130, 160, "BancoRegistros", "BR", "32 registros de 32 bits, precargados desde registros.txt. AR1, AR2, AW de 5 bits; DW, DR1, DR2 de 32 bits. Lectura combinacional; escritura en flanco de subida con RegWrite; $0 fijo en 0.", 0], ["m3", "Mux3", 650, 330, 34, 60, "Mux2a1 (N=32)", "Mux3", "ALUSrc: elige DR2 (0) o el inmediato extendido (1) como segundo operando de la ALU.", 0], ["alu", "ALU", 730, 290, 90, 140, "MIPSALU", "ALU", "Entradas A y B de 32 bits y ALUctl de 4 bits. Hace AND, OR, suma, resta, slt con signo y NOR. Salidas: ALUOut[31:0] y Zero.", 40], ["ac", "ALU Control", 730, 470, 90, 40, "ALUControl", "ALUCtl", "Recibe ALUOp (3 bits) y funct = I[5:0] (6 bits); entrega ALUctl de 4 bits.", 0], ["md", "Memoria\nde Datos", 900, 290, 120, 140, "MemoriaDatos", "MD", "RAM de 256 palabras de 32 bits. Dirección de byte alineada a 4 (índice [9:2]). Address_In = ALUOut; Data_In = DR2. lw con MemRead, sw con MemWrite.", 0], ["m1", "Mux1", 1110, 320, 34, 60, "Mux2a1 (N=32)", "Mux1", "MemtoReg: elige ALUOut (0) o el dato leído de memoria (1); su salida es DW.", 0], ["ex", "Ext. signo 16→32", 330, 500, 100, 32, "ExtensorSigno", "ExtSigno", "Extiende con signo el inmediato I[15:0] a 32 bits (addi, slti, lw, sw, beq, bne, bgtz).", 0], ["ec", "Ext. ceros 16→32", 330, 546, 100, 32, "ExtensorCero", "ExtCero", "Extiende con ceros el inmediato I[15:0] a 32 bits (andi y ori).", 0], ["mx", "MuxExt", 470, 520, 34, 56, "Mux2a1 (N=32)", "MuxExt", "ZeroExt: elige ImmSigno (0) o ImmCero (1). Su salida es el inmediato que usan Mux3 y ShiftBranch.", 0]],DATA=[["pcmi", [120, 340, 170, 340]], ["pcs4", [135, 340, 135, 100, 340, 100, 340, 60, 360, 60]], ["jidx", [300, 340, 328, 340, 328, 86, 230, 86, 230, 72]], ["op", [300, 340, 320, 340, 320, 150, 350, 150]], ["ar1", [300, 340, 350, 340, 350, 308, 480, 308]], ["ar2", [300, 340, 480, 340]], ["rt2", [300, 340, 360, 340, 360, 415, 390, 415]], ["rd2", [300, 340, 370, 340, 370, 445, 390, 445]], ["imm", [300, 340, 312, 340, 312, 516, 330, 516]], ["imm2", [312, 516, 312, 562, 330, 562]], ["funct", [300, 340, 304, 340, 304, 600, 775, 600, 775, 510]], ["aw", [424, 430, 480, 430]], ["dr1", [610, 308, 730, 308]], ["dr2m3", [610, 365, 618, 365, 618, 345, 650, 345]], ["dr2md", [618, 365, 618, 452, 870, 452, 870, 395, 900, 395]], ["m3alu", [684, 360, 730, 360]], ["aluaddr", [820, 350, 860, 350, 860, 335, 900, 335]], ["aluout1", [860, 350, 860, 270, 1090, 270, 1090, 335, 1110, 335]], ["mdm1", [1020, 350, 1060, 350, 1060, 365, 1110, 365]], ["dw", [1144, 350, 1160, 350, 1160, 620, 445, 620, 445, 372, 480, 372]], ["exmx", [430, 516, 458, 516, 458, 534, 470, 534]], ["ecmx", [430, 562, 470, 562]], ["ext", [504, 548, 630, 548, 630, 104]], ["extm3", [630, 375, 650, 375]], ["shbsb", [650, 90, 665, 90, 665, 40, 680, 40]], ["s4sb", [450, 50, 470, 50, 470, 60, 680, 60]], ["pc4m4", [470, 50, 470, 16, 990, 16, 990, 44, 1010, 44]], ["sbm4", [780, 60, 990, 60, 990, 76, 1010, 76]], ["jm5", [310, 50, 334, 50, 334, 5, 1086, 5, 1086, 76, 1100, 76]], ["m4m5", [1044, 60, 1072, 60, 1072, 44, 1100, 44]], ["pcin", [1134, 60, 1190, 60, 1190, 650, 10, 650, 10, 360, 50, 360]], ["clk", [20, 320, 50, 320]], ["const4", [342, 40, 360, 40]], ["zf", [775, 290, 775, 192, 955, 192, 955, 182]]],CTRL=[["c_regdst", [407, 188, 407, 400]], ["c_regwrite", [542, 188, 542, 280]], ["c_alusrc", [452, 188, 452, 254, 667, 254, 667, 330]], ["c_memtoreg", [497, 188, 497, 238, 1127, 238, 1127, 320]], ["c_memread", [587, 188, 587, 222, 940, 222, 940, 290]], ["c_memwrite", [610, 120, 640, 120, 640, 206, 985, 206, 985, 290]], ["c_aluop", [610, 132, 700, 132, 700, 490, 730, 490]], ["c_branch", [610, 144, 900, 144]], ["c_bne", [610, 156, 900, 156]], ["c_bgtz", [610, 168, 900, 168]], ["c_jump", [610, 180, 880, 180, 880, 100, 1117, 100, 1117, 92]], ["c_pcsrc", [1010, 154, 1027, 154, 1027, 92]], ["c_aluctl", [775, 470, 775, 430]], ["c_zeroext", [380, 188, 380, 478, 487, 478, 487, 520]]],WD=[[145, 334, "32"], [141, 230, "32"], [268, 82, "26"], [322, 45, "28"], [335, 146, "6"], [405, 302, "5"], [440, 334, "5"], [375, 411, "5"], [378, 441, "5"], [452, 425, "5"], [318, 512, "16"], [434, 512, "32"], [434, 558, "32"], [520, 543, "Inmediato 32"], [520, 594, "6"], [670, 302, "32"], [707, 354, "32"], [840, 344, "32"], [1040, 344, "32"], [1166, 480, "32"], [1196, 300, "PC_in 32"], [600, 12, "PC+4 32"], [700, -2, "{PC+4[31:28], index, 00}  32"], [850, 56, "BranchAddr 32"], [873, 389, "32"], [865, 188, "zf, ALUOut[31]"], [782, 442, "4"], [716, 484, "3"], [22, 314, "CLK"], [336, 36, "4"]],CL=[[377, 198, "ZeroExt", "end"], [404, 198, "RegDst", "end"], [449, 198, "ALUSrc", "end"], [494, 198, "MemtoReg", "end"], [539, 198, "RegWrite", "end"], [584, 198, "MemRead", "end"], [1052, 128, "PCSrc", "middle"]],PT=[[606, 124, "MemWrite", "end"], [606, 136, "ALUOp[2:0]", "end"], [606, 148, "Branch", "end"], [606, 160, "BranchNE", "end"], [606, 172, "BranchGTZ", "end"], [606, 184, "Jump", "end"], [484, 311, "AR1"], [484, 343, "AR2"], [484, 375, "DW"], [484, 433, "AW"], [606, 311, "DR1", "end"], [606, 368, "DR2", "end"], [734, 311, "A"], [734, 363, "B"], [775, 304, "zf", "middle"], [816, 353, "ALUOut", "end"], [904, 338, "Address_In"], [904, 398, "Data_In"], [1016, 353, "Dato", "end"], [394, 418, "0"], [394, 448, "1"], [654, 348, "0"], [654, 378, "1"], [1114, 338, "0"], [1114, 368, "1"], [1014, 47, "0"], [1014, 79, "1"], [1104, 47, "0"], [1104, 79, "1"], [474, 537, "0"], [474, 565, "1"]],DOTS=[[135, 340], [300, 340], [470, 50], [860, 350], [618, 365], [630, 375], [312, 516]],INS=[["add", "R", "000000", "100000", "RegDst, RegWrite", "010", "0010", "pc mi s4 uc m2 br m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 ar2 rd2 aw dr1 dr2m3 m3alu funct aluout1 dw pc4m4 m4m5 pcin", "c_regdst c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica op = 000000 (tipo R); BR lee rs y rt y Mux2 elige rd como destino. 3) ALU Control combina ALUOp = 010 con funct y la ALU opera DR1 y DR2. 4) Mux1 elige ALUOut y, en el flanco de subida, se escribe en rd y el PC pasa a PC + 4."], ["sub", "R", "000000", "100010", "RegDst, RegWrite", "010", "0110", "pc mi s4 uc m2 br m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 ar2 rd2 aw dr1 dr2m3 m3alu funct aluout1 dw pc4m4 m4m5 pcin", "c_regdst c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica op = 000000 (tipo R); BR lee rs y rt y Mux2 elige rd como destino. 3) ALU Control combina ALUOp = 010 con funct y la ALU opera DR1 y DR2. 4) Mux1 elige ALUOut y, en el flanco de subida, se escribe en rd y el PC pasa a PC + 4."], ["slt", "R", "000000", "101010", "RegDst, RegWrite", "010", "0111", "pc mi s4 uc m2 br m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 ar2 rd2 aw dr1 dr2m3 m3alu funct aluout1 dw pc4m4 m4m5 pcin", "c_regdst c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica op = 000000 (tipo R); BR lee rs y rt y Mux2 elige rd como destino. 3) ALU Control combina ALUOp = 010 con funct y la ALU opera DR1 y DR2. 4) Mux1 elige ALUOut y, en el flanco de subida, se escribe en rd y el PC pasa a PC + 4."], ["or", "R", "000000", "100101", "RegDst, RegWrite", "010", "0001", "pc mi s4 uc m2 br m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 ar2 rd2 aw dr1 dr2m3 m3alu funct aluout1 dw pc4m4 m4m5 pcin", "c_regdst c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica op = 000000 (tipo R); BR lee rs y rt y Mux2 elige rd como destino. 3) ALU Control combina ALUOp = 010 con funct y la ALU opera DR1 y DR2. 4) Mux1 elige ALUOut y, en el flanco de subida, se escribe en rd y el PC pasa a PC + 4."], ["and", "R", "000000", "100100", "RegDst, RegWrite", "010", "0000", "pc mi s4 uc m2 br m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 ar2 rd2 aw dr1 dr2m3 m3alu funct aluout1 dw pc4m4 m4m5 pcin", "c_regdst c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica op = 000000 (tipo R); BR lee rs y rt y Mux2 elige rd como destino. 3) ALU Control combina ALUOp = 010 con funct y la ALU opera DR1 y DR2. 4) Mux1 elige ALUOut y, en el flanco de subida, se escribe en rd y el PC pasa a PC + 4."], ["addi", "I", "001000", "–", "ALUSrc, RegWrite", "000", "0010", "pc mi s4 uc m2 br ex mx m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 rt2 aw dr1 imm exmx ext extm3 m3alu aluout1 dw pc4m4 m4m5 pcin", "c_alusrc c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica el opcode; BR lee rs. 3) El inmediato se extiende con signo, MuxExt lo entrega y Mux3 lo elige como segundo operando; la ALU opera. 4) Mux1 elige ALUOut y se escribe en rt (Mux2 elige rt) en el flanco de subida; el PC pasa a PC + 4."], ["slti", "I", "001010", "–", "ALUSrc, RegWrite", "101", "0111", "pc mi s4 uc m2 br ex mx m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 rt2 aw dr1 imm exmx ext extm3 m3alu aluout1 dw pc4m4 m4m5 pcin", "c_alusrc c_regwrite c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica el opcode; BR lee rs. 3) El inmediato se extiende con signo, MuxExt lo entrega y Mux3 lo elige como segundo operando; la ALU opera. 4) Mux1 elige ALUOut y se escribe en rt (Mux2 elige rt) en el flanco de subida; el PC pasa a PC + 4."], ["andi", "I", "001100", "–", "ALUSrc, RegWrite, ZeroExt", "011", "0000", "pc mi s4 uc m2 br ec mx m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 rt2 aw dr1 imm imm2 ecmx ext extm3 m3alu aluout1 dw pc4m4 m4m5 pcin", "c_alusrc c_regwrite c_zeroext c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica el opcode y activa ZeroExt; BR lee rs. 3) El inmediato se extiende con CEROS (ExtCero), MuxExt lo entrega y Mux3 lo elige; la ALU hace la operación lógica. 4) Se escribe en rt y el PC pasa a PC + 4."], ["ori", "I", "001101", "–", "ALUSrc, RegWrite, ZeroExt", "100", "0001", "pc mi s4 uc m2 br ec mx m3 alu ac m1 m4 m5", "pcmi pcs4 clk op ar1 rt2 aw dr1 imm imm2 ecmx ext extm3 m3alu aluout1 dw pc4m4 m4m5 pcin", "c_alusrc c_regwrite c_zeroext c_aluop c_aluctl", "1) El PC entrega la dirección y MI devuelve la instrucción. 2) UC decodifica el opcode y activa ZeroExt; BR lee rs. 3) El inmediato se extiende con CEROS (ExtCero), MuxExt lo entrega y Mux3 lo elige; la ALU hace la operación lógica. 4) Se escribe en rt y el PC pasa a PC + 4."], ["lw", "I", "100011", "–", "ALUSrc, MemtoReg, RegWrite, MemRead", "000", "0010", "pc mi s4 uc m2 br ex mx m3 alu ac md m1 m4 m5", "pcmi pcs4 clk op ar1 rt2 aw dr1 imm exmx ext extm3 m3alu aluaddr mdm1 dw pc4m4 m4m5 pcin", "c_alusrc c_memtoreg c_regwrite c_memread c_aluop c_aluctl", "1) Fetch de la instrucción. 2) UC activa ALUSrc, MemRead, MemtoReg y RegWrite; BR lee rs. 3) La ALU suma rs + offset (con signo) y obtiene la dirección de byte. 4) MD lee esa dirección; Mux1 elige el dato de memoria y se escribe en rt; el PC pasa a PC + 4."], ["sw", "I", "101011", "–", "ALUSrc, MemWrite", "000", "0010", "pc mi s4 uc br ex mx m3 alu ac md m4 m5", "pcmi pcs4 clk op ar1 ar2 dr1 dr2md imm exmx ext extm3 m3alu aluaddr pc4m4 m4m5 pcin", "c_alusrc c_memwrite c_aluop c_aluctl", "1) Fetch de la instrucción. 2) UC activa ALUSrc y MemWrite; BR lee rs (base) y rt (dato). 3) La ALU suma rs + offset y obtiene la dirección de byte. 4) MD escribe DR2 en esa dirección en el flanco de subida; no se escribe en el banco; el PC pasa a PC + 4."], ["beq", "I", "000100", "–", "Branch", "001", "0110", "pc mi s4 uc br ex mx m3 alu ac shb sb ls m4 m5", "pcmi pcs4 clk op ar1 ar2 dr1 dr2m3 m3alu imm exmx ext shbsb s4sb zf sbm4 pc4m4 m4m5 pcin", "c_branch c_aluop c_aluctl c_pcsrc", "1) Fetch de la instrucción. 2) UC activa Branch; BR lee rs y rt. 3) La ALU resta rs − rt y entrega Zero. 4) Si Zero = 1, LogSalto activa PCSrc y Mux4 elige PC + 4 + 4 × inmediato (ShiftBranch + SumaBranch); si no, el PC pasa a PC + 4."], ["j", "J", "000010", "–", "Jump", "000", "–", "pc mi s4 uc shj m5", "pcmi pcs4 clk op jidx jm5 pcin", "c_jump", "1) Fetch de la instrucción. 2) UC activa Jump. 3) ShiftJump convierte index[25:0] en 28 bits. 4) Mux5 elige {PC+4[31:28], index, 00} como nuevo PC. No se usan registros, ALU ni memoria de datos."]];
+const pl=a=>a.reduce((s,v,i)=>s+v+(i%2?" ":","),"");
+const blk=b=>{const L=b[1].split("\n"),cx=b[2]+b[4]/2,cy=b[3]+b[5]/2-(L.length-1)*6+b[9];return`<g class="bl" data-i="${b[0]}"><rect x="${b[2]}" y="${b[3]}" width="${b[4]}" height="${b[5]}" rx="5"/><text x="${cx}" y="${cy+4}">${L.map((t,i)=>`<tspan x="${cx}" dy="${i?12:0}">${t}</tspan>`).join("")}</text></g>`};
+$("#dp").innerHTML='<defs><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b0b0f"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e62429"/></marker></defs>'
++DATA.map(a=>`<polyline class="w" data-t="${a[0]}" points="${pl(a[1])}" marker-end="url(#ak)"/>`).join("")
++CTRL.map(a=>`<polyline class="cw" data-t="${a[0]}" points="${pl(a[1])}" marker-end="url(#ar)"/>`).join("")
++DOTS.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="3" fill="#0b0b0f"/>`).join("")
++B.map(blk).join("")
++WD.map(t=>`<text class="wd" x="${t[0]}" y="${t[1]}">${t[2]}</text>`).join("")
++CL.map(t=>`<text class="cl" x="${t[0]}" y="${t[1]}" text-anchor="${t[3]||"middle"}">${t[2]}</text>`).join("")
++PT.map(t=>`<text class="pt" x="${t[0]}" y="${t[1]}" text-anchor="${t[3]||"start"}">${t[2]}</text>`).join("");
+document.querySelectorAll(".bl").forEach(e=>e.onclick=()=>{document.querySelectorAll(".bl").forEach(x=>x.classList.remove("on"));e.classList.add("on");const b=B.find(x=>x[0]===e.dataset.i);$("#info").innerHTML=`<h3>${b[6]}</h3><p><b>Instancia en MIPS_Top:</b> <code>${b[7]}</code></p><p>${b[8]}</p>`});
+const ruta=n=>{const x=INS.find(i=>i[0]===n);const sb=new Set(x[7].split(" ")),sw=new Set((x[8]+" "+x[9]).split(" "));
+ document.querySelectorAll(".bl").forEach(g=>{g.classList.remove("on");g.classList.toggle("dim",!sb.has(g.dataset.i));g.classList.toggle("hl",sb.has(g.dataset.i))});
+ document.querySelectorAll("#dp polyline").forEach(p=>{const on=sw.has(p.dataset.t);p.classList.toggle("dim",!on);p.classList.toggle("hl",on)});
+ $("#rinfo").innerHTML=`<h3>${x[0]} · tipo ${x[1]}</h3><p><b>op:</b> <code>${x[2]}</code> · <b>funct:</b> <code>${x[3]}</code> · <b>ALUOp:</b> <code>${x[5]}</code> · <b>ALUctl:</b> <code>${x[6]}</code></p><p><b>Controles activos:</b> ${x[4]}</p><p style="margin-top:6px">${x[10]}</p>`};
+pillsOf("#ipills",INS.map(i=>i[0]),ruta);
+cards("#ciclo",[["1 · Búsqueda","El PC entrega la dirección y la Memoria de Instrucciones devuelve la instrucción."],["2 · Decodificación","La Unidad de Control decodifica el opcode y el Banco de Registros lee rs y rt."],["3 · Ejecución","La ALU opera; lw y sw acceden a la Memoria de Datos."],["4 · Escritura","En el flanco de subida se actualizan el PC, el banco de registros y la memoria de datos."]]);
+// módulos
+const M=[["ProgramCounter",1,"Registro PC de 32 bits con reset"],["Sumador",1,"PC+4 y dirección de branch"],["Mux2a1",1,"Multiplexor de ancho parametrizable (Mux1 a Mux5, Mux2 y MuxExt)"],["ExtensorSigno",1,"Inmediato de 16 a 32 bits con signo"],["ShiftLeft2",1,"Desplazamiento de 2 bits para branch"],["ShiftLeftJ",1,"Index de 26 a 28 bits para jump"],["MemoriaInstrucciones",2,"ROM de 256 palabras, índice PC/4"],["BancoRegistros",2,"32 registros, $0 fijo, precarga desde archivo"],["MemoriaDatos",2,"RAM de 256 palabras con dirección de byte"],["MIPSALU",3,"AND, OR, suma, resta, slt con signo, NOR y Zero"],["ALUControl",3,"ALUOp y funct a código de la ALU"],["UnidadControl",4,"12 señales de control de las 17 instrucciones"],["LogicaSalto",4,"PCSrc para beq, bne y bgtz"],["MIPS_Top",5,"Conexión de todo el procesador"],["ExtensorCero",6,"Inmediato de 16 a 32 bits con ceros (andi y ori)"]];
+$("#tmod").innerHTML=tbl(["Módulo","Función","Sprint"],M.map(m=>[`<code>${m[0]}</code>`,m[2],m[1]]));
+$("#cat").innerHTML=M.map(m=>`<div class="card"><span class="tag">Sprint ${m[1]}</span><h3>${m[0]}</h3><p>${m[2]}</p><a href="${R}/blob/main/src/${m[0]}.v" target="_blank" rel="noopener">Ver ${m[0]}.v →</a></div>`).join("");
+// instrucciones
+const OB=new Set(["add","sub","and","or","slt","lw","sw","addi","andi","ori","slti","beq","j"]);
+const I=[["add","R","000000","100000","add $rd, $rs, $rt","rd = rs + rt"],["sub","R","000000","100010","sub $rd, $rs, $rt","rd = rs − rt"],["and","R","000000","100100","and $rd, $rs, $rt","rd = rs &amp; rt"],["or","R","000000","100101","or $rd, $rs, $rt","rd = rs | rt"],["nor","R","000000","100111","nor $rd, $rs, $rt","rd = ~(rs | rt)"],["slt","R","000000","101010","slt $rd, $rs, $rt","rd = (rs &lt; rt) ? 1 : 0 (con signo)"],["nop","R","000000","000000","nop","no hace nada (0x00000000)"],["lw","I","100011","–","lw $rt, off($rs)","rt = Mem[rs + off] (dirección de byte)"],["sw","I","101011","–","sw $rt, off($rs)","Mem[rs + off] = rt"],["addi","I","001000","–","addi $rt, $rs, imm","rt = rs + imm"],["andi","I","001100","–","andi $rt, $rs, imm","rt = rs &amp; imm (imm con ceros)"],["ori","I","001101","–","ori $rt, $rs, imm","rt = rs | imm (imm con ceros)"],["slti","I","001010","–","slti $rt, $rs, imm","rt = (rs &lt; imm) ? 1 : 0 (con signo)"],["beq","I","000100","–","beq $rs, $rt, off","si rs = rt: PC = PC+4 + 4×off"],["bne","I","000101","–","bne $rs, $rt, off","si rs ≠ rt salta"],["bgtz","I","000111","–","bgtz $rs, off","si rs &gt; 0 salta"],["j","J","000010","–","j etiqueta","PC = {PC+4[31:28], index, 00}"]];
+const pintaI=t=>{$("#tins").innerHTML=tbl(["Instrucción","Obl.","Tipo","op","funct","Sintaxis","Operación"],I.filter(r=>t==="Todas"||r[1]===t).map(r=>[`<b>${r[0]}</b>`,OB.has(r[0])?"Sí":"Extra",r[1],`<code>${r[2]}</code>`,`<code>${r[3]}</code>`,`<code>${r[4]}</code>`,r[5]]))};
+pillsOf("#pills",["Todas","R","I","J"],pintaI);
+$("#tfmt").innerHTML=tbl(["Tipo","31-26","25-21","20-16","15-11","10-6","5-0"],[["R","op (6)","rs (5)","rt (5)","rd (5)","shamt (5)","funct (6)"],["I","op (6)","rs (5)","rt (5)","inmediato / offset (16 bits)","",""],["J","op (6)","index (26 bits)","","","",""]]);
+// control
+$("#tctl").innerHTML=tbl(["Instrucción","RegDst","ALUSrc","MemtoReg","RegWrite","MemRead","MemWrite","Branch","BranchNE","BranchGTZ","Jump","ZeroExt","ALUOp"],[["Tipo R",1,0,0,1,0,0,0,0,0,0,0,"010"],["lw",0,1,1,1,1,0,0,0,0,0,0,"000"],["sw",0,1,0,0,0,1,0,0,0,0,0,"000"],["addi",0,1,0,1,0,0,0,0,0,0,0,"000"],["andi",0,1,0,1,0,0,0,0,0,0,1,"011"],["ori",0,1,0,1,0,0,0,0,0,0,1,"100"],["slti",0,1,0,1,0,0,0,0,0,0,0,"101"],["beq",0,0,0,0,0,0,1,0,0,0,0,"001"],["bne",0,0,0,0,0,0,0,1,0,0,0,"001"],["bgtz",0,0,0,0,0,0,0,0,1,0,0,"001"],["j",0,0,0,0,0,0,0,0,0,1,0,"000"]]);
+// memorias
+cards("#mem",[["Memoria de Instrucciones","256 palabras de 32 bits, precargada con $readmemb desde instrucciones.txt o programa2.txt. El PC es una dirección de byte alineada a 4 y avanza PC + 4; el índice de la palabra es PC / 4 = PC[9:2]. Lo no llenado vale 0 (nop)."],["Banco de Registros","32 registros de 32 bits, precargados desde registros.txt (una línea por registro). Lectura combinacional; escritura en el flanco de subida con RegWrite. $0 siempre vale 0 y descarta escrituras."],["Memoria de Datos","256 palabras de 32 bits, precargada desde datos.txt (dirección 20 = 500, 24 = 780, 28 = 609). lw y sw usan dirección de byte = rs + offset (con signo), alineada a 4; el índice es Direccion[9:2]."],["Actualización de estado","PC, Banco de Registros y Memoria de Datos se actualizan en el flanco de subida del reloj. Todo lo demás es lógica combinacional."],["Extensión del inmediato","Con signo en addi, slti, lw, sw y branches; con ceros en andi y ori, elegida por la señal ZeroExt."]]);
+// validación
+const VAL=[[1, "Sibilina", 1, "add $t2, $t0, $t1", "01095020", 0, "$t0=5 $t1=3", "$10", 8, 8, 4, "PASS"], [2, "Sibilina", 1, "sub $t2, $t0, $t1", "01095022", 0, "$t0=5 $t1=3", "$10", 2, 2, 4, "PASS"], [3, "Sibilina", 1, "sub $t2, $t0, $t1", "01095022", 0, "$t0=3 $t1=5 (resultado negativo)", "$10", -2, -2, 4, "PASS"], [4, "Sibilina", 1, "slt $t2, $t0, $t1", "0109502A", 0, "$t0=3 $t1=5 (verdadera)", "$10", 1, 1, 4, "PASS"], [5, "Sibilina", 1, "slt $t2, $t0, $t1", "0109502A", 0, "$t0=5 $t1=3 (falsa)", "$10", 0, 0, 4, "PASS"], [6, "Sibilina", 1, "slt $t2, $t0, $t1", "0109502A", 0, "$t0=-1 $t1=1 (con signo)", "$10", 1, 1, 4, "PASS"], [7, "Sibilina", 1, "or $t2, $t0, $t1", "01095025", 0, "$t0=0x0F0F $t1=0x00FF", "$10", 4095, 4095, 4, "PASS"], [8, "Sibilina", 1, "and $t2, $t0, $t1", "01095024", 0, "$t0=0x0F0F $t1=0x00FF", "$10", 15, 15, 4, "PASS"], [9, "Sibilina", 0, "nor $t2, $t0, $t1", "01095027", 0, "$t0=0x0F0F $t1=0x00FF (extra)", "$10", -4096, -4096, 4, "PASS"], [10, "Kevin", 1, "addi $t1, $t0, 7", "21090007", 0, "$t0=5", "$9", 12, 12, 4, "PASS"], [11, "Kevin", 1, "addi $t1, $t0, -8", "2109FFF8", 0, "$t0=5 (inmediato negativo)", "$9", -3, -3, 4, "PASS"], [12, "Kevin", 1, "slti $t1, $t0, 10", "2909000A", 0, "$t0=4 (verdadera)", "$9", 1, 1, 4, "PASS"], [13, "Kevin", 1, "slti $t1, $t0, 10", "2909000A", 0, "$t0=20 (falsa)", "$9", 0, 0, 4, "PASS"], [14, "Kevin", 1, "slti $t1, $t0, -1", "2909FFFF", 0, "$t0=-5 (inmediato negativo)", "$9", 1, 1, 4, "PASS"], [15, "Kevin", 1, "andi $t1, $t0, 0x00FF", "310900FF", 0, "$t0=0x00001234", "$9", 52, 52, 4, "PASS"], [16, "Kevin", 1, "andi $t1, $t0, 0x8001", "31098001", 0, "$t0=0xFFFFFFFF (bit 15 = 1)", "$9", 32769, 32769, 4, "PASS"], [17, "Kevin", 1, "ori $t1, $t0, 0x00F0", "350900F0", 0, "$t0=0x00000F00", "$9", 4080, 4080, 4, "PASS"], [18, "Kevin", 1, "ori $t1, $t0, 0x8000", "35098000", 0, "$t0=0x00000001 (bit 15 = 1)", "$9", 32769, 32769, 4, "PASS"], [19, "Diego", 1, "lw $t1, 8($t0)", "8D090008", 0, "$t0=20; mem[28]=609", "$9", 609, 609, 4, "PASS"], [20, "Diego", 1, "lw $t1, -4($t0)", "8D09FFFC", 0, "$t0=24; mem[20]=500 (offset negativo)", "$9", 500, 500, 4, "PASS"], [21, "Diego", 1, "sw $t1, 12($t0)", "AD09000C", 0, "$t0=40 $t1=777", "mem[52]", 777, 777, 4, "PASS"], [22, "Diego", 1, "sw $t1, 0($t0)", "AD090000", 0, "$t0=20 $t1=1234; mem[20]=500", "mem[20]", 1234, 1234, 4, "PASS"], [23, "Hector", 1, "beq $t0, $t1, 3", "11090003", 16, "$t0=7 $t1=7; PC=16 (tomado)", "PC siguiente", 32, 32, 32, "PASS"], [24, "Hector", 1, "beq $t0, $t1, 3", "11090003", 16, "$t0=7 $t1=8; PC=16 (no tomado)", "PC siguiente", 20, 20, 20, "PASS"], [25, "Hector", 1, "beq $t0, $t1, -3", "1109FFFD", 40, "$t0=7 $t1=7; PC=40 (offset negativo)", "PC siguiente", 32, 32, 32, "PASS"], [26, "Hector", 1, "j 25", "08000019", 16, "PC=16", "PC siguiente", 100, 100, 100, "PASS"], [27, "Hector", 1, "j 25", "08000019", 268435472, "PC=0x10000010 (4 bits altos = 1)", "PC siguiente", 268435556, 268435556, 268435556, "PASS"], [28, "Hector", 1, "add $zero, $t0, $t1", "01090020", 0, "$t0=5 $t1=3 (escribe en $0)", "$0", 0, 0, 4, "PASS"], [29, "Hector", 0, "bne $t0, $t1, 2", "15090002", 8, "$t0=1 $t1=2; PC=8 (tomado, extra)", "PC siguiente", 20, 20, 20, "PASS"], [30, "Hector", 0, "bne $t0, $t1, 2", "15090002", 8, "$t0=2 $t1=2; PC=8 (no tomado, extra)", "PC siguiente", 12, 12, 12, "PASS"], [31, "Hector", 0, "bgtz $t0, 2", "1D000002", 8, "$t0=5; PC=8 (tomado, extra)", "PC siguiente", 20, 20, 20, "PASS"], [32, "Hector", 0, "bgtz $t0, 2", "1D000002", 8, "$t0=0; PC=8 (no tomado, extra)", "PC siguiente", 12, 12, 12, "PASS"], [33, "Hector", 0, "bgtz $t0, 2", "1D000002", 8, "$t0=-5; PC=8 (no tomado, extra)", "PC siguiente", 12, 12, 12, "PASS"], [34, "Hector", 0, "nop", "00000000", 12, "PC=12 (extra)", "PC siguiente", 16, 16, 16, "PASS"]];
+const pintaV=t=>{$("#tval").innerHTML=tbl(["#","Resp.","Obl.","Instrucción","Código (hex)","PC inicial","Estado inicial","Verifica","Esperado","Observado","PC sig.","Resultado"],VAL.filter(v=>t==="Todos"||(t==="Obligatorias"?v[2]:!v[2])).map(v=>[v[0],v[1],v[2]?"Sí":"Extra",`<code>${v[3]}</code>`,`<code>0x${v[4]}</code>`,v[5],v[6],v[7],v[8],v[9],v[10],`<b class="ok">${v[11]}</b>`]))};
+pillsOf("#vpills",["Todos","Obligatorias","Extras"],pintaV);
+// recorridos
+const REC=[["Tipo R","add $t2, $t0, $t1 (caso 1)",["Estado inicial: $t0 = 5, $t1 = 3, PC = 0.","Controles: RegDst = 1, ALUSrc = 0, RegWrite = 1, ALUOp = 010, ALUctl = 0010.","ALUOut: esperado 8, obtenido 8. $t2: esperado 8, obtenido 8.","PC siguiente: esperado 4, obtenido 4."],"ondas_R.png"],
+["Tipo I","lw $t1, 8($t0) (caso 19)",["Estado inicial: $t0 = 20, mem[28] = 609, PC = 0.","Controles: ALUSrc = 1, MemRead = 1, MemtoReg = 1, RegWrite = 1, ALUctl = 0010.","Dirección efectiva (ALUOut): esperada 28, obtenida 28. $t1: esperado 609, obtenido 609.","PC siguiente: esperado 4, obtenido 4."],"ondas_I.png"],
+["Tipo J","j 25 (caso 26)",["Estado inicial: PC = 16.","Controles: Jump = 1; ShiftJump convierte index 25 en 100.","PC siguiente: esperado 100, obtenido 100 (nueva dirección = {PC+4[31:28], index, 00}).","Ningún registro ni memoria cambia."],"ondas_J.png"]];
+$("#rec").innerHTML=REC.map(r=>`<div class="card"><span class="tag">${r[0]}</span><h3>${r[1]}</h3><ul style="padding-left:18px;margin:6px 0">${r[2].map(x=>`<li>${x}</li>`).join("")}</ul><div class="fig" style="min-height:140px"><img src="img/${r[3]}" alt="Ondas ${r[0]}" onerror="this.onerror=function(){this.remove()};this.src='img/ondas_programa1.png'"><span style="position:absolute">Ondas · <code>img/${r[3]}</code></span></div></div>`).join("");
+// resultados
+const TB=[[1,"Sumador_tb",5],[1,"ProgramCounter_tb",6],[1,"Mux2a1_tb",6],[1,"ExtensorSigno_tb",6],[1,"ShiftLeft2_tb",7],[1,"PC_Sumador_tb",8],[2,"MemoriaInstrucciones_tb",13],[2,"BancoRegistros_tb",8],[2,"MemoriaDatos_tb",10],[2,"Fetch_tb",11],[3,"MIPSALU_tb",20],[3,"ALUControl_tb",13],[3,"ALU_ALUControl_tb",15],[4,"UnidadControl_tb",12],[4,"LogicaSalto_tb",9],[4,"Control_ALUControl_tb",11],[5,"MIPS_Top_tb",10],[5,"MIPS_Top_P2_tb",14],[6,"ExtensorCero_tb",6],[6,"MIPS_Top_Casos_tb",34]];
+$("#ttb").innerHTML=tbl(["Sprint","Testbench","Casos","Errores","Resultado"],TB.map(t=>[t[0],`<code>${t[1]}</code>`,t[2],0,"TODO PASS"]).concat([["","<b>Total</b>","<b>224</b>","<b>0</b>","<b>TODO PASS</b>"]]));
+cards("#progs",[["Programa 1 · instrucciones.txt","addi, add, sub, sw, lw, slt, beq, nop y j. Esperado: $t0=5, $t1=3, $t2=8, $t3=2, $t4=8, $t5=1, $t6=0 (se salta con beq) y la dirección 20 con valor 8. El PC va de 28 a 36."],["Programa 2 · programa2.txt","Bucle con bgtz que suma 5+4+3+2+1, más andi, ori, and, or, nor, slti con negativo y bne. Esperado: $t1=15, $t2=12, $t3=31, $t4=12, $t5=31, $s0=−4, $s1=1, $s2=0, $s3=7 y mem[0]=15."]]);
+$("#tools").innerHTML=tbl(["Herramienta","Versión","Uso"],[["ModelSim","<b>[escribir la versión usada]</b>","Simulación y formas de onda"],["Icarus Verilog (opcional)","12.0","Verificación por línea de comandos de los mismos testbenches"],["Dependencias","ninguna","Solo los archivos de src/, el testbench y los .txt de programas/"]]);
+// desarrollo
+const S=[["Sprint 1","Repositorio y módulos básicos",["Hector: Sumador.v, Sumador_tb.v y PC_Sumador_tb.v","Kevin: ProgramCounter","Diego: ExtensorSigno y desplazadores","Sibilina: Mux2a1"]],["Sprint 2","Memorias y registros",["Hector: Fetch_tb.v (PC + Sumador + Mem. de Instrucciones)","Kevin: BancoRegistros y MemoriaInstrucciones","Diego: MemoriaDatos y datos.txt","Sibilina: instrucciones.txt (programa 1)"]],["Sprint 3","ALU y ALU Control",["Hector: ALU_ALUControl_tb.v (integración de la ALU)","Kevin: ALUControl_tb.v","Diego: MIPSALU","Sibilina: ALUControl"]],["Sprint 4","Unidad de Control",["Hector: Control_ALUControl_tb.v (integración del control)","Kevin: LogicaSalto","Diego: UnidadControl_tb.v","Sibilina: UnidadControl"]],["Sprint 5","Integración",["Hector: MIPS_Top.v, el módulo que conecta todo el procesador","Kevin: MIPS_Top_tb.v","Diego: programa2.txt y MIPS_Top_P2_tb.v","Sibilina: resultados de las pruebas"]],["Sprint 6","Ajustes a la especificación",["Hector: MIPS_Top.v con ExtensorCero y MuxExt, MIPS_Top_Casos_tb.v y la tabla de validación","Kevin: ExtensorCero, BancoRegistros con registros.txt","Diego: MemoriaDatos por bytes y datos.txt","Sibilina: UnidadControl con ZeroExt y sus pruebas"]]];
+$("#tl").innerHTML=S.map((s,i)=>`<div class="card"><div class="n">0${i+1}</div><h3>${s[1]}</h3><ul>${s[2].map(x=>`<li${x.startsWith("Hector")?' class="me"':""}>${x}</li>`).join("")}</ul></div>`).join("");
+// decisiones y problemas
+cards("#dec",[["ALUOp de 3 bits","La tabla original usa 2 bits, pero addi, andi, ori y slti necesitan más operaciones."],["slt con signo","La ALU de clase comparaba sin signo; ahora slt y slti comparan enteros con signo."],["Memoria por bytes","lw y sw usan dirección de byte alineada a 4 (índice Direccion[9:2]), como pide el documento."],["andi y ori con ceros","ExtensorCero y la señal ZeroExt los extienden con ceros; el resto, con signo."],["nop sin lógica extra","Se decodifica como tipo R y escribe en $0, que el banco de registros ignora."],["bgtz con la resta","Como rt vale 0, la ALU calcula rs − 0 y se usa el bit de signo para decidir."]]);
+$("#tprob").innerHTML=tbl(["Problema","Cómo lo detectamos","Solución"],[["slt de la ALU de clase comparaba sin signo","Al revisar el código pensando en slti con inmediatos negativos","Comparar con $signed en MIPSALU; casos con -1 y -5 en las pruebas"],["ALUOp de 2 bits no alcanzaba para addi, andi, ori y slti","Al extender la tabla de control de las diapositivas","ALUOp de 3 bits y nuevos códigos en ALUControl"],["bgtz no tenía comparador","Al diseñar la lógica de salto","rs − 0 y bit de signo de ALUOut en LogicaSalto"],["andi y ori usaban extensión con signo","Al comparar el diseño con el documento de especificaciones","ExtensorCero, MuxExt y señal ZeroExt; casos con bit 15 en 1"],["La memoria de datos se direccionaba por palabra","Al comparar el diseño con el documento de especificaciones","Índice Direccion[9:2], datos.txt reubicado y pruebas actualizadas"],["Probar solo programas completos no mostraba cada instrucción por separado","Al revisar los entregables","MIPS_Top_Casos_tb y tabla de validación con 34 casos"],["Los archivos .txt no se encuentran al simular","Al correr $readmemb desde ModelSim","Colocar los .txt en la carpeta del proyecto de ModelSim"]]);
+// conclusiones
+$("#conc").innerHTML=[["Integrante 1","Hector Manuel Rios Avalos"],["Integrante 2","Kevin Ivan Castro Nieves"],["Integrante 3","Diego Ramirez Sanchez"],["Integrante 4","Sibilina Alejandra Julian Ramirez"]].map(x=>`<div class="card"><span class="tag">${x[0]}</span><h3>${x[1]}</h3><p class="pend">Pendiente: aquí va la conclusión individual (qué aprendí, qué fue lo más difícil y qué haría distinto).</p></div>`).join("");
+// IA
+cards("#iad",[["Herramienta","Claude (Anthropic), asistente de IA conversacional, con integraciones de Figma para diseñar la interfaz de esta página."],["Propósito","Organizar el proyecto en sprints y la guía de GitHub; adaptar y escribir módulos Verilog y testbenches a partir de los módulos de clase; preparar la documentación, la tabla de validación y esta página; revisar el proyecto contra el documento de especificaciones."],["Aportes incorporados","Módulos y testbenches del repositorio (src/ y tb/), programas de prueba, documentos de docs/, el diseño y código de esta página y la tabla de validación."],["Cómo se validó","Cada módulo se simuló con su testbench en ModelSim (20 testbenches, 224 casos). El testbench por casos compara resultados esperados, definidos aparte del diseño, contra los obtenidos. Cada integrante revisó y puede explicar los módulos y pruebas que subió."],["Materiales externos citados","MIPSALU, memorias y testbenches hechos en clase; diapositivas del curso (datapath); Patterson y Hennessy, cap. 4; tipografías Bangers e Inter (Google Fonts)."]]);
+// referencias
+cards("#refs",[["Repositorio",`<a href="${R}" target="_blank" rel="noopener">Proyecto-Microprocesador/MIPS-32-Proyecto-Final</a>`],["Libro base","D. A. Patterson y J. L. Hennessy, <em>Computer Organization and Design</em>, 5.ª edición, capítulo 4. De aquí provienen los diagramas del datapath."],["Documento de especificaciones","Proyecto final de Arquitectura de Computadoras – Informática, 2026B: requisitos, pruebas y entregables."],["Material del curso","Diapositivas del Seminario de Solución de Problemas de Arquitectura de Computadoras, UdeG CUCEI, y módulos hechos en clase."],["Herramientas","Verilog, ModelSim, Icarus Verilog, GitHub, Vercel y Figma."]]);
+</script>
+</body>
+</html>
