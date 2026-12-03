@@ -44,7 +44,7 @@ Detalle en [`docs/tabla_instrucciones.md`](docs/tabla_instrucciones.md).
 
 | Herramienta | Versión | Uso |
 |---|---|---|
-| ModelSim | **[escribir aquí la versión usada]** | Simulación y formas de onda |
+| ModelSim | 2020.1 | Simulación y formas de onda |
 | Icarus Verilog (opcional) | 12.0 | Verificación por línea de comandos de los mismos testbenches |
 
 No se usan librerías externas. Solo se necesitan los archivos de `src/`, el testbench y los `.txt` de `programas/`.
