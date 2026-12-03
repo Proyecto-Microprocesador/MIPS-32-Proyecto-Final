@@ -95,5 +95,5 @@ No se incluyen instrucciones de desplazamiento ni excepciones.
 - [`datapath.md`](docs/datapath.md) – conexiones de `MIPS_Top`
 - [`resultados_pruebas.md`](docs/resultados_pruebas.md) – resultados de todos los testbenches
 
-##Sitio web
+## Sitio web
 - https://mips-32-proyecto-final.vercel.app/
