@@ -6,8 +6,11 @@
 //  - Lectura: combinacional (cambia en cuanto cambia AR1 o AR2)
 //  - Escritura: en el flanco de subida de CLK solo si RegWrite = 1
 //  - El registro $0 siempre vale 0 y no se puede modificar
+//  - El estado inicial se carga de FILE (registros.txt, una palabra por registro)
 //////////////////////////////////////////////////////////////////////////////
-module BancoRegistros(
+module BancoRegistros #(
+	parameter FILE = "registros.txt"
+)(
 	input         CLK,
 	input         RegWrite,       // habilita escritura (en_BR)
 	input  [4:0]  AR1,
@@ -28,6 +31,8 @@ initial
 begin
 	for (i = 0; i < 32; i = i + 1)
 		banco[i] = 32'd0;
+	$readmemb(FILE, banco);   // estado inicial de los registros (32 lineas)
+	banco[0] = 32'd0;         // $0 siempre vale 0
 end
 
 always @(posedge CLK)
